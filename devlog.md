@@ -10,7 +10,7 @@ modes) is kept out of this public repository: it is in the CrossCrease `blaze` n
 ### Install
 
 - Installed through the CrossCrease launcher 0.15.1 pre-release from the owner's .pkg into
-  `G:\CrossCrease NVMe\nhl15\CUSA00561`: base game only, APP_VER 01.00, Europe
+  `CUSA00561\` in this folder: base game only, APP_VER 01.00, Europe
   (`EP0006-CUSA00561_00-NHLICEHOCKEY2015`). `sce_module` holds the game's own `libc.prx` and
   `libSceFios2.prx` (NHL 17 ships the same two).
 - `eboot.bin` is a fake-signed SELF (SHA-256 `37df821aa288535d19f6d97a943cf7f3e7b1761500a19877a34e28c775269917`).
