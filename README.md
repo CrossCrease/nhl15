@@ -7,6 +7,8 @@ playing it as well as CrossCrease NHL 17, online included.
 > files and starts it on the CrossCrease runtime. On a development build of the
 > runtime the game now starts and reaches a match; the released runtime still crashes during
 > start-up. See [devlog.md](devlog.md). Not playable through the launcher yet.
+>
+> **Paused since 2026-12-09.** Where to pick up: [PAUSED.md](PAUSED.md).
 
 ## How it is built
 
@@ -30,7 +32,9 @@ Other regions and the game update are not checked yet.
 ## Layout
 
 ```text
-tools/        developer tools (tools/self2elf.py)
+tools/        developer tools (self2elf.py; run_nhl15.ps1 starts the game, control_nhl15.ps1
+              presses buttons and takes screenshots through the pad pipe)
+PAUSED.md     where the work stands and what comes next
 devlog.md     runtime and emulation work log
 CHANGELOG.md  changes per release
 ```

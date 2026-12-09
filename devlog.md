@@ -74,3 +74,23 @@ modes) is kept out of this public repository: it is in the CrossCrease `blaze` n
 Tools used: `tools/self2elf.py`; lldb (`C:\Program Files\LLVM\bin\lldb.exe`) attached to the
 running emulator with a script that skips first-chance exceptions until the faulting `strcmp`
 (launching the game under lldb froze it at start; attaching after the modules load works).
+
+### Game speed and input lag
+
+- Symptom: gameplay ran far too fast. Cause: NHL 15 hardcodes the PS4 TSC rate (1,610,784,134 Hz)
+  and reads `rdtsc` itself (sim timer at vaddr 0x17fcb40, object 0x42d3c40: start TSC, unit
+  table built from 1.61 GHz). On a 4.7 GHz host the sim ran about 2.9x fast.
+- Runtime fix (nhl17 branch `exec-load-address`): patch the game's `rdtsc` reads so they return a
+  TSC scaled to the PS4 rate. A linear sweep plus a raw `0F 31` scan, checked for branch targets
+  and for the result being used; `rdtsc; ret` helpers and half-register reads included. 125
+  reads patched in NHL 15. The runtime's own clocks use the same guest TSC.
+- Proof the speed is now right: the sim thread waits at 0xee43a0 for a hardcoded 33,333,333 ns
+  boundary (0x1fca055), so consoles run 30 sim steps per second; we measure 30.0. The clock
+  rate depends on the period length: this intro game has 5-minute periods (clock about 6x);
+  the Xbox One reference video (YouTube 6tFagtIon7A) has 2-minute periods (15.3x), ratio 5/2.
+- Input lag: `scePadRead` with several samples handed out the oldest of 64 queued reports (the
+  poll timer queues one every 4 ms), about 250 ms late. Fixed in the runtime: reads return the
+  newest reports. Measured with the pad pipe and PrintWindow: menus react in about 100 ms;
+  pausing during play takes about 0.5 s, which scales with the sim rate (the game waits for its
+  sim). The sim tick backlog stays at 0-1 and the sim input ring stays empty.
+- Not tested yet: NHL 17 on this branch. Work paused here; see PAUSED.md.
