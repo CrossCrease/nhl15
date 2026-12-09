@@ -4,8 +4,9 @@ CrossCrease NHL 15 brings **NHL 15 (PS4)** to PC through the CrossCrease launche
 playing it as well as CrossCrease NHL 17, online included.
 
 > Status: early. The CrossCrease launcher (0.15.1 pre-release) installs NHL 15 from your own .pkg
-> files and starts it on the CrossCrease runtime. The game loads but crashes during start-up;
-> see [devlog.md](devlog.md). It is not playable yet.
+> files and starts it on the CrossCrease runtime. On a development build of the
+> runtime the game now starts and reaches a match; the released runtime still crashes during
+> start-up. See [devlog.md](devlog.md). Not playable through the launcher yet.
 
 ## How it is built
 

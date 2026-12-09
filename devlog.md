@@ -45,6 +45,32 @@ modes) is kept out of this public repository: it is in the CrossCrease `blaze` n
   0x42fd600) and why it leaves the names empty under the emulator. NHL 17 runs this engine code
   on the same runtime, so compare with NHL 17's version of the same function.
 
+### Root cause and fix: fixed-address executable
+
+- Correction to the table reading above: the table starts at 0x42fd660 (entry layout: +0 type,
+  +4 size, +8 type descriptor, +0x10 name, +0x18 kind, +0x1c id); entries 0-10 are named, from
+  entry 11 (id 0x37) the names are NULL. A watchpoint showed the filler at vaddr 0x1463c90: for
+  each HumanIK property id it calls 0x247e800 (type) and 0x247e730 (name).
+- 0x247e730 reads `[0x2fffcf0 + id*4]` and the property array from 0x24c9a50, which is
+  `mov eax, 0x30008a0`: absolute addresses, no relocation. NHL 15's eboot is `ET_SCE_EXEC`
+  (e_type 0xfe00, entry 0x401490): a fixed-address executable linked to run at 0x400000.
+  NHL 17's is `ET_SCE_DYNEXEC` (0xfe10, relocatable). The emulator mapped both at load base +
+  vaddr (NHL 15 ended up at 0x57a0000 + 0x400000), so every absolute address in NHL 15's code
+  pointed at unrelated memory; the HumanIK names were the first visible failure.
+- Emulator fix (nhl17 branch `exec-load-address`, e0b6619a, general, not NHL 15-specific): map an
+  `ET_SCE_EXEC` image at its lowest segment address with base 0.
+- Windows: the low addresses are normally taken by the emulator process itself (main-thread
+  stack at 0x400000-0x600000, heaps and DLL data up to about 0x5900000), so the fixed map failed
+  (host crash in the loader). Launching the emulator with the process mitigation policy
+  "bottom-up ASLR always on + high entropy" (PROC_THREAD_ATTRIBUTE_MITIGATION_POLICY,
+  0x10000 | 0x100000) moves those allocations away; the eboot then loads at 0x400000. The
+  NHL 15 start program has to launch the emulator this way (test launcher so far: a small C#
+  CreateProcess wrapper).
+- Result: NHL 15 runs past the old crash, shows its loading screens (skill stick control tips)
+  and starts its first-run match (Rangers vs Kings): rink, players, crowd, HUD and the pause menu
+  render (1st period 15:51, paused because the window had no focus). About 4 minutes from start
+  to the match. Not checked yet: controls, sound, a full match, menus, saves.
+
 Tools used: `tools/self2elf.py`; lldb (`C:\Program Files\LLVM\bin\lldb.exe`) attached to the
 running emulator with a script that skips first-chance exceptions until the faulting `strcmp`
 (launching the game under lldb froze it at start; attaching after the modules load works).
